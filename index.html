@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Space Impact – Nokia Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Orbitron:wght@700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+        }
+
+        body {
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 60%, #050508 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+        }
+
+        /* ── Nokia phone body ─────────────────────────────── */
+        #phone {
+            position: relative;
+            width: 310px;
+            background: linear-gradient(160deg, #2a2a2a 0%, #1a1a1a 40%, #111 70%, #0f0f0f 100%);
+            border-radius: 36px 36px 70px 70px;
+            padding: 18px 18px 30px;
+            box-shadow:
+                0 0 0 2px #3a3a3a,
+                0 0 0 4px #111,
+                0 8px 40px rgba(0, 0, 0, .9),
+                0 2px 0 rgba(255, 255, 255, .05) inset,
+                0 -2px 0 rgba(0, 0, 0, .5) inset;
+            user-select: none;
+        }
+
+        /* top speaker grille */
+        #speaker {
+            width: 60px;
+            height: 6px;
+            margin: 0 auto 10px;
+            background: repeating-linear-gradient(90deg, #333 0, #333 2px, #111 2px, #111 5px);
+            border-radius: 3px;
+            box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset;
+        }
+
+        /* Nokia logo */
+        #nokiaLogo {
+            text-align: center;
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            letter-spacing: 4px;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        /* Screen bezel */
+        #screenBezel {
+            background: #0a0a0a;
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow:
+                0 0 0 1px #222,
+                0 2px 8px rgba(0, 0, 0, .8) inset,
+                0 0 0 2px #333 inset;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        /* LCD screen  */
+        #screen {
+            position: relative;
+            width: 274px;
+            height: 208px;
+            background: #8fa866;
+            /* classic Nokia greenish LCD */
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow:
+                0 0 12px rgba(0, 0, 0, .6) inset,
+                0 0 3px rgba(143, 168, 102, .3);
+        }
+
+        /* LCD pixel grid overlay */
+        #screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, .06) 0px, rgba(0, 0, 0, .06) 1px, transparent 1px, transparent 3px),
+                repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0px, rgba(0, 0, 0, .06) 1px, transparent 1px, transparent 3px);
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* LCD glare */
+        #screen::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 60%;
+            bottom: 60%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .08), transparent);
+            border-radius: 3px 0 0 0;
+            pointer-events: none;
+            z-index: 101;
+        }
+
+        /* Nokia HUD inside screen */
+        #lcdHud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #7a9458;
+            padding: 2px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #6a8448;
+            z-index: 50;
+        }
+
+        #lcdHud span {
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #1a2810;
+            letter-spacing: 1px;
+        }
+
+        .lcd-hearts {
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        #lcdBottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #7a9458;
+            padding: 2px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #6a8448;
+            z-index: 50;
+        }
+
+        #lcdBottom span {
+            font-family: 'VT323', monospace;
+            font-size: 12px;
+            color: #1a2810;
+            letter-spacing: 1px;
+        }
+
+        canvas#gc {
+            display: block;
+            width: 274px;
+            height: 208px;
+            image-rendering: pixelated;
+        }
+
+        /* ── Power LED ─────────────────────────────────────── */
+        #led {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff44;
+            margin: 0 auto 8px;
+            box-shadow: 0 0 6px #00ff44, 0 0 12px #00ff44;
+            transition: background .3s, box-shadow .3s;
+        }
+
+        #led.off {
+            background: #1a1a1a;
+            box-shadow: none;
+        }
+
+        /* ── Nokia buttons ─────────────────────────────────── */
+        #btnArea {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        #navPad {
+            position: relative;
+            width: 88px;
+            height: 88px;
+        }
+
+        .nBtn {
+            position: absolute;
+            background: linear-gradient(180deg, #2e2e2e, #1a1a1a);
+            border: 1px solid #444;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            font-size: 10px;
+            transition: background .1s, transform .1s;
+            user-select: none;
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+        }
+
+        .nBtn:active,
+        .nBtn.pressed {
+            background: linear-gradient(180deg, #1a1a1a, #2e2e2e);
+            transform: scale(.95);
+        }
+
+        #nUp {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 5px 5px 2px 2px;
+        }
+
+        #nDown {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 2px 2px 5px 5px;
+        }
+
+        #nLeft {
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 5px 2px 2px 5px;
+        }
+
+        #nRight {
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            border-radius: 2px 5px 5px 2px;
+        }
+
+        #nCenter {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #3a3a3a, #1e1e1e);
+            font-size: 8px;
+            color: #888;
+        }
+
+        #nUp::after {
+            content: '▲';
+        }
+
+        #nDown::after {
+            content: '▼';
+        }
+
+        #nLeft::after {
+            content: '◀';
+        }
+
+        #nRight::after {
+            content: '▶';
+        }
+
+        #nCenter::after {
+            content: 'OK';
+            font-size: 8px;
+            color: #777;
+        }
+
+        #bottomBtns {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .sideBtn {
+            width: 54px;
+            height: 22px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #2a2a2a, #181818);
+            border: 1px solid #444;
+            cursor: pointer;
+            font-family: 'VT323', monospace;
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+            transition: background .1s;
+            letter-spacing: 1px;
+        }
+
+        .sideBtn:active {
+            background: linear-gradient(180deg, #181818, #2a2a2a);
+        }
+
+        #fireBtn {
+            width: 80px;
+            height: 26px;
+            background: linear-gradient(180deg, #c0392b, #922b21);
+            border: 1px solid #7b241c;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #ffaaaa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 100, 100, .1) inset;
+            transition: all .1s;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+
+        #fireBtn:active {
+            background: linear-gradient(180deg, #922b21, #c0392b);
+            transform: scale(.97);
+        }
+
+        /* bottom Nokia text */
+        #phoneBottom {
+            text-align: center;
+            font-size: 9px;
+            color: #333;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            text-transform: uppercase;
+            font-family: sans-serif;
+        }
+
+        /* ── Overlay screens inside LCD ─────────────────────── */
+        .lcdScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #8fa866;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+            gap: 6px;
+            image-rendering: pixelated;
+        }
+
+        .lcdScreen.hide {
+            display: none;
+        }
+
+        .lcd-title {
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            color: #1a2810;
+            letter-spacing: 3px;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .lcd-small {
+            font-family: 'VT323', monospace;
+            font-size: 13px;
+            color: #3a4a28;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .lcd-btn {
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            color: #1a2810;
+            border: 2px solid #3a4a28;
+            padding: 3px 14px;
+            background: transparent;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: background .1s;
+            margin-top: 4px;
+        }
+
+        .lcd-btn:hover {
+            background: rgba(0, 0, 0, .1);
+        }
+
+        .pixel-ship {
+            display: grid;
+            grid-template-columns: repeat(7, 6px);
+            gap: 1px;
+            margin: 4px 0;
+        }
+
+        .px {
+            width: 6px;
+            height: 6px;
+            background: #1a2810;
+            border-radius: 1px;
+        }
+
+        .px.e {
+            background: transparent;
+        }
+
+        #waveFlash {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'VT323', monospace;
+            font-size: 16px;
+            color: #1a2810;
+            letter-spacing: 3px;
+            z-index: 95;
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            white-space: nowrap;
+            background: #8fa866;
+            padding: 4px 8px;
+            border: 2px solid #1a2810;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Nokia Phone -->
+    <div id="phone">
+        <div id="speaker"></div>
+        <div id="nokiaLogo">Nokia</div>
+
+        <div id="screenBezel">
+            <div id="screen">
+                <!-- HUD top -->
+                <div id="lcdHud">
+                    <span id="hudHp" class="lcd-hearts">♥♥♥</span>
+                    <span id="hudLv">LV1</span>
+                    <span id="hudScore">0</span>
+                </div>
+
+                <!-- Game canvas -->
+                <canvas id="gc" width="274" height="208"></canvas>
+
+                <!-- HUD bottom -->
+                <div id="lcdBottom">
+                    <span id="hudPu">—</span>
+                    <span id="hudBest">HI:0</span>
+                </div>
+
+                <!-- Wave flash -->
+                <div id="waveFlash"></div>
+
+                <!-- Start screen -->
+                <div class="lcdScreen" id="startScr">
+                    <div class="lcd-title">SPACE<br>IMPACT</div>
+                    <!-- pixel spaceship art -->
+                    <div class="pixel-ship">
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                        <div class="px e"></div>
+                    </div>
+                    <div class="lcd-small">↑↓ MOVE OK=FIRE</div>
+                    <button class="lcd-btn" id="startBtn">▶ START</button>
+                </div>
+
+                <!-- Game over screen -->
+                <div class="lcdScreen hide" id="overScr">
+                    <div class="lcd-title">GAME<br>OVER</div>
+                    <div class="lcd-small" id="goScore">SCORE: 0</div>
+                    <div class="lcd-small" id="goMsg"></div>
+                    <button class="lcd-btn" id="retryBtn">RETRY</button>
+                </div>
+
+                <!-- Pause screen -->
+                <div class="lcdScreen hide" id="pauseScr">
+                    <div class="lcd-title">PAUSE</div>
+                    <button class="lcd-btn" id="resumeBtn">RESUME</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LED -->
+        <div id="led"></div>
+
+        <!-- Nav buttons -->
+        <div id="btnArea">
+            <div id="navPad">
+                <div class="nBtn" id="nUp"></div>
+                <div class="nBtn" id="nDown"></div>
+                <div class="nBtn" id="nLeft"></div>
+                <div class="nBtn" id="nRight"></div>
+                <div class="nBtn" id="nCenter"></div>
+            </div>
+            <div id="bottomBtns">
+                <div class="sideBtn" id="menuBtn">MENU</div>
+                <div class="sideBtn" id="pauseBtn">PAUSE</div>
+            </div>
+            <div id="fireBtn">FIRE</div>
+        </div>
+
+        <div id="phoneBottom">3310 · Space Impact</div>
+    </div>
+
+    <script>
+        // ── Canvas ───────────────────────────────────────────────────────────────
+        const gc = document.getElementById('gc');
+        const cx = gc.getContext('2d');
+        // Actual canvas pixel resolution
+        const CW = 274, CH = 208;
+        // Playfield (inside HUD bars)
+        const TOP_HUD = 14, BOT_HUD = 12;
+        const PH = CH - TOP_HUD - BOT_HUD; // ~182 play height
+
+        // ── Colors ───────────────────────────────────────────────────────────────
+        const LCD_BG = '#8fa866';  // light green
+        const LCD_DRK = '#1a2810';  // dark (drawn pixels)
+        const LCD_MID = '#4a6030';  // mid tone
+
+        // ── Input ────────────────────────────────────────────────────────────────
+        const K = {};
+        document.addEventListener('keydown', e => {
+            K[e.code] = true;
+            if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'Enter') e.preventDefault();
+            if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+        });
+        document.addEventListener('keyup', e => K[e.code] = false);
+
+        // Touch D-pad buttons
+        function holdBtn(el, code) {
+            el.addEventListener('pointerdown', () => { K[code] = true; el.classList.add('pressed'); });
+            el.addEventListener('pointerup', () => { K[code] = false; el.classList.remove('pressed'); });
+            el.addEventListener('pointerleave', () => { K[code] = false; el.classList.remove('pressed'); });
+        }
+        holdBtn(document.getElementById('nUp'), 'ArrowUp');
+        holdBtn(document.getElementById('nDown'), 'ArrowDown');
+        holdBtn(document.getElementById('nLeft'), 'ArrowLeft');
+        holdBtn(document.getElementById('nRight'), 'ArrowRight');
+        holdBtn(document.getElementById('fireBtn'), 'Space');
+        holdBtn(document.getElementById('nCenter'), 'Space');
+        document.getElementById('pauseBtn').addEventListener('click', togglePause);
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            if (state === 'playing' || state === 'paused') endGame();
+        });
+
+        // ── State ────────────────────────────────────────────────────────────────
+        let state = 'menu', score = 0, best = 0, level = 1;
+        let spawnTimer = 0, killCount = 0, killTarget = 10, bossAlive = false;
+
+        // ── Scrolling background (stars) ─────────────────────────────────────────
+        const STARS = [];
+        for (let i = 0; i < 25; i++) STARS.push({ x: Math.random() * CW, y: TOP_HUD + Math.random() * PH, sp: .3 + Math.random() * .7, r: Math.random() < .3 ? 1 : 0.5 });
+
+        // ── Terrain ──────────────────────────────────────────────────────────────
+        const SEG = 4; // px per terrain column
+        const TC = Math.ceil(CW / SEG) + 4;
+        let top_t = [], bot_t = [], terrOff = 0;
+
+        function initTerrain() {
+            top_t = []; bot_t = [];
+            let pt = TOP_HUD + 12, pb = TOP_HUD + PH - 12;
+            for (let i = 0; i < TC; i++) {
+                pt = clamp(pt + (Math.random() - .5) * 5, TOP_HUD + 6, TOP_HUD + PH * .3);
+                pb = clamp(pb + (Math.random() - .5) * 5, TOP_HUD + PH * .68, TOP_HUD + PH - 6);
+                top_t.push(Math.round(pt));
+                bot_t.push(Math.round(pb));
+            }
+        }
+
+        function scrollTerrain() {
+            terrOff += 1;
+            if (terrOff >= SEG) {
+                terrOff = 0;
+                top_t.shift(); bot_t.shift();
+                const lt = top_t[top_t.length - 1], lb = bot_t[bot_t.length - 1];
+                top_t.push(Math.round(clamp(lt + (Math.random() - .5) * 6, TOP_HUD + 6, TOP_HUD + PH * .32)));
+                bot_t.push(Math.round(clamp(lb + (Math.random() - .5) * 6, TOP_HUD + PH * .68, TOP_HUD + PH - 6)));
+            }
+        }
+
+        function getT(x) {
+            const i = clamp(Math.floor((x + terrOff) / SEG), 0, top_t.length - 1);
+            return { top: top_t[i] || TOP_HUD + 12, bot: bot_t[i] || (TOP_HUD + PH - 12) };
+        }
+
+        function drawTerrain() {
+            cx.fillStyle = LCD_DRK;
+            // draw top & bottom wall pixel by pixel column
+            for (let col = 0; col < CW; col++) {
+                const i = Math.floor((col + terrOff) / SEG);
+                const t = top_t[clamp(i, 0, top_t.length - 1)] || TOP_HUD + 12;
+                const b = bot_t[clamp(i, 0, bot_t.length - 1)] || (TOP_HUD + PH - 12);
+                // top wall
+                cx.fillRect(col, TOP_HUD, 1, t - TOP_HUD);
+                // bottom wall
+                cx.fillRect(col, b, 1, TOP_HUD + PH - b);
+            }
+        }
+
+        // ── Pixel-art drawing helpers ─────────────────────────────────────────────
+        // Draw a sprite from a 2D array of 0/1
+        function drawSprite(sprite, x, y, scale = 2) {
+            cx.fillStyle = LCD_DRK;
+            for (let r = 0; r < sprite.length; r++) {
+                for (let c = 0; c < sprite[r].length; c++) {
+                    if (sprite[r][c]) cx.fillRect(x + c * scale, y + r * scale, scale, scale);
+                }
+            }
+        }
+
+        // Player ship (11×5 pixels)
+        const SPR_PLAYER = [
+            [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+            [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+            [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+        ];
+
+        // Enemy sprites
+        const SPR_DRONE = [
+            [0, 1, 1, 0],
+            [1, 1, 1, 1],
+            [0, 1, 1, 0],
+        ];
+        const SPR_FIGHTER = [
+            [0, 0, 1, 1, 0],
+            [0, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1],
+            [0, 1, 1, 1, 1],
+            [0, 0, 1, 1, 0],
+        ];
+        const SPR_HEAVY = [
+            [0, 1, 1, 1, 0, 0],
+            [1, 1, 1, 1, 1, 0],
+            [1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 0],
+            [0, 1, 1, 1, 0, 0],
+        ];
+        const SPR_BOSS = [
+            [0, 0, 0, 1, 1, 0, 0, 0, 0],
+            [0, 0, 1, 1, 1, 1, 0, 0, 0],
+            [0, 1, 1, 1, 1, 1, 1, 0, 0],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [0, 1, 1, 1, 1, 1, 1, 0, 0],
+            [0, 0, 1, 1, 1, 1, 0, 0, 0],
+            [0, 0, 0, 1, 1, 0, 0, 0, 0],
+        ];
+
+        // Pup sprite (star-like)
+        const SPR_PUP = [
+            [0, 1, 0],
+            [1, 1, 1],
+            [0, 1, 0],
+        ];
+
+        // ── Player ───────────────────────────────────────────────────────────────
+        const P = {
+            x: 10, y: 0,
+            w: 22, h: 10,    // bounding box (sprite 11px × 5px × scale 2)
+            hp: 3, maxHp: 3,
+            fireTimer: 0, fireRate: 10,
+            invincible: 0,
+            powerup: null, puTimer: 0,
+            flash: 0
+        };
+
+        // ── Bullets ──────────────────────────────────────────────────────────────
+        const bullets = [];
+
+        function firePlayer() {
+            const spread = P.powerup === 'spread';
+            const fast = P.powerup === 'rapid';
+            bullets.push({ x: P.x + P.w + 2, y: P.y + 4, vx: fast ? 6 : 5, vy: 0, w: 5, h: 2, pl: true });
+            if (spread) {
+                bullets.push({ x: P.x + P.w, y: P.y, vx: 4, vy: -1.5, w: 4, h: 2, pl: true });
+                bullets.push({ x: P.x + P.w, y: P.y + 8, vx: 4, vy: 1.5, w: 4, h: 2, pl: true });
+            }
+        }
+
+        // ── Enemies ──────────────────────────────────────────────────────────────
+        const enemies = [];
+
+        const ETYPES = [
+            { kind: 'drone', hpMax: 1, score: 10, spr: SPR_DRONE, scale: 2, move: 'sine', shoots: false },
+            { kind: 'fighter', hpMax: 3, score: 25, spr: SPR_FIGHTER, scale: 2, move: 'straight', shoots: true },
+            { kind: 'heavy', hpMax: 7, score: 60, spr: SPR_HEAVY, scale: 2, move: 'sine', shoots: true },
+            { kind: 'boss', hpMax: 50, score: 400, spr: SPR_BOSS, scale: 2, move: 'boss', shoots: true },
+        ];
+
+        function sprW(e) { return e.spr[0].length * e.scale; }
+        function sprH(e) { return e.spr.length * e.scale; }
+
+        function spawnEnemy() {
+            const maxT = Math.min(Math.floor((level) / 2), 2);
+            const t = ETYPES[Math.floor(Math.random() * (maxT + 1))];
+            const sw = sprW(t), sh = sprH(t);
+            const ty = getT(CW);
+            const y = ty.top + Math.random() * (ty.bot - ty.top - sh);
+            enemies.push({
+                ...t, x: CW, y: Math.round(y),
+                hp: t.hpMax,
+                sway: Math.random() * Math.PI * 2,
+                spd: 1 + level * .2,
+                ft: Math.random() * 50, fr: 55 + Math.random() * 50,
+                flash: 0, isBoss: false
+            });
+        }
+
+        function spawnBoss() {
+            const t = ETYPES[3];
+            const sh = sprH(t);
+            enemies.push({
+                ...t, x: CW, y: (TOP_HUD + PH / 2) - (sh / 2),
+                hp: Math.round(t.hpMax * (1 + level * .2)),
+                sway: 0, spd: .7, ft: 0, fr: 35, flash: 0, isBoss: true
+            });
+            bossAlive = true;
+            flashWave('⚠ BOSS!');
+        }
+
+        // ── Enemy bullets ─────────────────────────────────────────────────────────
+        function enemyFire(e) {
+            const sw = sprW(e), sh = sprH(e);
+            const bx = e.x, by = e.y + sh / 2;
+            const ang = Math.atan2((P.y + P.h / 2) - by, (P.x + P.w / 2) - bx);
+            const sp = e.isBoss ? 3.5 : 2.5;
+            bullets.push({ x: bx, y: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: 4, h: 2, pl: false });
+            if (e.isBoss) {
+                bullets.push({ x: bx, y: by, vx: -2.5, vy: 0, w: 5, h: 2, pl: false });
+            }
+        }
+
+        // ── Power-ups ─────────────────────────────────────────────────────────────
+        const pups = [];
+        const PTYPES = ['health', 'rapid', 'spread'];
+
+        function spawnPup(x, y) {
+            if (Math.random() > .35) return;
+            const t = PTYPES[Math.floor(Math.random() * PTYPES.length)];
+            pups.push({ type: t, x, y, vx: -.8, life: 380, bob: Math.random() * Math.PI * 2 });
+        }
+
+        // ── Particles & flash ─────────────────────────────────────────────────────
+        const parts = [];
+        function explode(x, y, n) {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2, sp = .5 + Math.random() * 3;
+                parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: .05 + Math.random() * .05, r: 1 });
+            }
+        }
+        function tickParts() {
+            for (let i = parts.length - 1; i >= 0; i--) {
+                const p = parts[i]; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+                if (p.life <= 0) parts.splice(i, 1);
+            }
+        }
+        function drawParts() {
+            cx.fillStyle = LCD_DRK;
+            parts.forEach(p => {
+                if (p.life > .0) cx.fillRect(Math.round(p.x), Math.round(p.y), Math.ceil(p.r * p.life + .5), Math.ceil(p.r * p.life + .5));
+            });
+        }
+
+        // ── Wave flash ───────────────────────────────────────────────────────────
+        function flashWave(msg) {
+            const el = document.getElementById('waveFlash');
+            el.textContent = msg; el.style.opacity = 1;
+            let t = 0;
+            const id = setInterval(() => { t++; if (t > 50) el.style.opacity = Math.max(0, 1 - (t - 50) / 20); if (t > 70) { el.style.opacity = 0; clearInterval(id); } }, 16);
+        }
+
+        // ── HUD ───────────────────────────────────────────────────────────────────
+        function updateHUD() {
+            // Hearts for HP
+            let hearts = '';
+            for (let i = 0; i < P.maxHp; i++) hearts += i < P.hp ? '♥' : '♡';
+            document.getElementById('hudHp').textContent = hearts;
+            document.getElementById('hudLv').textContent = 'LV' + level;
+            document.getElementById('hudScore').textContent = score;
+            document.getElementById('hudBest').textContent = 'HI:' + best;
+            document.getElementById('hudPu').textContent =
+                P.powerup === 'rapid' ? '⚡FAST' : P.powerup === 'spread' ? '❄SPREAD' : '—';
+        }
+
+        // ── Helpers ───────────────────────────────────────────────────────────────
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function pixOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+            return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+        }
+
+        // ── Update ────────────────────────────────────────────────────────────────
+        function update() {
+            // Player movement
+            const ty = getT(P.x + P.w / 2);
+            if ((K['ArrowUp'] || K['KeyW']) && P.y > ty.top + 2) P.y = Math.max(ty.top + 2, P.y - 2);
+            if ((K['ArrowDown'] || K['KeyS']) && P.y + P.h < ty.bot - 2) P.y = Math.min(ty.bot - P.h - 2, P.y + 2);
+
+            // Clamp
+            P.y = clamp(P.y, TOP_HUD + 1, TOP_HUD + PH - P.h - 1);
+
+            // Fire
+            P.fireTimer++;
+            const fr = P.powerup === 'rapid' ? 5 : P.fireRate;
+            if ((K['Space'] || K['KeyZ'] || K['Enter']) && P.fireTimer >= fr) { firePlayer(); P.fireTimer = 0; }
+
+            // Timers
+            if (P.invincible > 0) P.invincible--;
+            if (P.flash > 0) P.flash--;
+            if (P.puTimer > 0) { P.puTimer--; if (P.puTimer === 0) P.powerup = null; }
+
+            scrollTerrain();
+
+            // Stars scroll
+            STARS.forEach(s => { s.x -= s.sp; if (s.x < 0) { s.x = CW; s.y = TOP_HUD + Math.random() * PH; } });
+
+            // Spawn enemies
+            if (!bossAlive) {
+                spawnTimer++;
+                const rate = Math.max(70 - level * 5, 28);
+                if (spawnTimer >= rate) { spawnTimer = 0; spawnEnemy(); }
+                if (killCount >= killTarget) {
+                    killCount = 0; level++;
+                    killTarget = 10 + level * 3;
+                    flashWave('LEVEL ' + level);
+                    setTimeout(spawnBoss, 1400);
+                }
+            }
+
+            // Move bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i]; b.x += b.vx; b.y += b.vy;
+                if (b.x > CW + 5 || b.x < -8 || b.y < TOP_HUD || b.y > TOP_HUD + PH) bullets.splice(i, 1);
+            }
+
+            // Move enemies
+            enemies.forEach(e => {
+                e.sway += .04;
+                const sw = sprW(e), sh = sprH(e);
+                if (e.move === 'sine') { e.x -= e.spd; e.y += Math.sin(e.sway) * 1.5; }
+                else if (e.move === 'boss') { e.x -= e.spd; if (e.x < CW * .7) e.y += Math.sin(e.sway) * 2; }
+                else { e.x -= e.spd; e.y += Math.sin(e.sway) * .8; }
+                // Terrain clamp
+                const et = getT(e.x + sw / 2);
+                e.y = clamp(e.y, et.top + 1, et.bot - sh - 1);
+                if (e.flash > 0) e.flash--;
+                if (e.shoots) { e.ft++; if (e.ft >= e.fr) { enemyFire(e); e.ft = 0; } }
+            });
+
+            // Move pups
+            for (let i = pups.length - 1; i >= 0; i--) {
+                const p = pups[i]; p.x += p.vx; p.bob += .08; p.life--;
+                if (p.x < -10 || p.life <= 0) { pups.splice(i, 1); continue; }
+                // Collect
+                if (pixOverlap(P.x, P.y, P.w, P.h, p.x - 4, p.y - 4, 12, 12)) {
+                    if (p.type === 'health') { P.hp = Math.min(P.maxHp, P.hp + 1); }
+                    else { P.powerup = p.type; P.puTimer = 300; }
+                    explode(p.x, p.y, 8); pups.splice(i, 1);
+                }
+            }
+
+            // Bullet ↔ enemy
+            for (let bi = bullets.length - 1; bi >= 0; bi--) {
+                const b = bullets[bi]; if (!b.pl) continue;
+                for (let ei = enemies.length - 1; ei >= 0; ei--) {
+                    const e = enemies[ei]; const sw = sprW(e), sh = sprH(e);
+                    if (pixOverlap(b.x, b.y, b.w, b.h, e.x, e.y, sw, sh)) {
+                        bullets.splice(bi, 1); e.hp--; e.flash = 6;
+                        if (e.hp <= 0) {
+                            explode(e.x + sw / 2, e.y + sh / 2, e.isBoss ? 30 : 10);
+                            spawnPup(e.x + sw / 2, e.y + sh / 2);
+                            score += e.score; if (score > best) best = score;
+                            if (e.isBoss) bossAlive = false;
+                            killCount++;
+                            enemies.splice(ei, 1);
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // Enemy bullet ↔ player
+            for (let bi = bullets.length - 1; bi >= 0; bi--) {
+                const b = bullets[bi]; if (b.pl) continue;
+                if (P.invincible > 0) continue;
+                if (pixOverlap(b.x, b.y, b.w, b.h, P.x + 2, P.y + 2, P.w - 4, P.h - 4)) {
+                    bullets.splice(bi, 1); P.hp--; P.invincible = 40; P.flash = 10;
+                    explode(P.x + P.w / 2, P.y + P.h / 2, 5);
+                }
+            }
+
+            // Enemy ↔ player
+            for (let ei = enemies.length - 1; ei >= 0; ei--) {
+                const e = enemies[ei]; const sw = sprW(e), sh = sprH(e);
+                if (e.x + sw < 0) { enemies.splice(ei, 1); P.hp--; P.invincible = 30; continue; }
+                if (P.invincible === 0 && pixOverlap(e.x, e.y, sw, sh, P.x + 2, P.y + 2, P.w - 4, P.h - 4)) {
+                    P.hp -= 2; P.invincible = 50; P.flash = 12;
+                    explode(e.x + sw / 2, e.y + sh / 2, 12);
+                    if (e.isBoss) e.hp -= 5; else { if (e.isBoss) bossAlive = false; enemies.splice(ei, 1); }
+                }
+            }
+
+            tickParts();
+            updateHUD();
+            if (P.hp <= 0) { P.hp = 0; endGame(); }
+        }
+
+        // ── Draw ──────────────────────────────────────────────────────────────────
+        function draw() {
+            // Clear to LCD background
+            cx.fillStyle = LCD_BG;
+            cx.fillRect(0, TOP_HUD, CW, PH);
+
+            // Stars
+            cx.fillStyle = LCD_DRK;
+            STARS.forEach(s => {
+                if (s.sp > .6) cx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
+                else { cx.globalAlpha = .5; cx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); cx.globalAlpha = 1; }
+            });
+
+            drawTerrain();
+
+            // Bullets
+            cx.fillStyle = LCD_DRK;
+            bullets.forEach(b => {
+                if (b.pl) {
+                    cx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+                } else {
+                    // enemy bullet — dashed look
+                    cx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+                    cx.fillStyle = LCD_MID;
+                    cx.fillRect(Math.round(b.x) + 1, Math.round(b.y) + .5, b.w - 2, b.h - 1);
+                    cx.fillStyle = LCD_DRK;
+                }
+            });
+
+            // Power-ups (blinking)
+            cx.fillStyle = LCD_DRK;
+            pups.forEach(p => {
+                p.bob += .0; // already ticked in update
+                const blink = Math.floor(p.life / 8) % 2;
+                if (blink || p.life > 200) drawSprite(SPR_PUP, Math.round(p.x - 3), Math.round(p.y + Math.sin(p.bob) * 1.5 - 3), 2);
+            });
+
+            // Enemies
+            enemies.forEach(e => {
+                if (e.flash > 0 && Math.floor(e.flash / 2) % 2 === 0) return; // hit flash
+                drawSprite(e.spr, Math.round(e.x), Math.round(e.y), e.scale);
+                // HP bar for tough enemies
+                if (e.hpMax > 3) {
+                    const bw = sprW(e), bh = 2;
+                    const by = e.y + sprH(e) + 2;
+                    cx.fillStyle = LCD_MID;
+                    cx.fillRect(Math.round(e.x), Math.round(by), bw, bh);
+                    cx.fillStyle = LCD_DRK;
+                    cx.fillRect(Math.round(e.x), Math.round(by), Math.round(bw * e.hp / e.hpMax), bh);
+                }
+            });
+
+            // Player (flashing when invincible)
+            if (!(P.invincible > 0 && Math.floor(P.invincible / 4) % 2 === 0)) {
+                drawSprite(SPR_PLAYER, Math.round(P.x), Math.round(P.y), 2);
+                // Engine exhaust dots (animate)
+                const frame = Math.floor(Date.now() / 100) % 3;
+                cx.fillStyle = LCD_MID;
+                cx.fillRect(P.x - 2, P.y + 3 + frame, 1, 1);
+            }
+
+            drawParts();
+
+            // HUD bars (redraw over)
+            cx.fillStyle = '#7a9458';
+            cx.fillRect(0, 0, CW, TOP_HUD);
+            cx.fillRect(0, CH - BOT_HUD, CW, BOT_HUD);
+            // HUD dividers
+            cx.fillStyle = LCD_DRK;
+            cx.fillRect(0, TOP_HUD - 1, CW, 1);
+            cx.fillRect(0, CH - BOT_HUD, CW, 1);
+        }
+
+        // ── Loop ──────────────────────────────────────────────────────────────────
+        let raf;
+        function loop() {
+            if (state === 'playing') { update(); draw(); }
+            raf = requestAnimationFrame(loop);
+        }
+
+        // ── Game control ──────────────────────────────────────────────────────────
+        function startGame() {
+            score = 0; level = 1; spawnTimer = 0; killCount = 0; killTarget = 10; bossAlive = false;
+            P.x = 10; P.y = TOP_HUD + PH / 2 - 5; P.hp = 3; P.fireTimer = 0; P.invincible = 0; P.powerup = null; P.puTimer = 0; P.flash = 0;
+            bullets.length = 0; enemies.length = 0; parts.length = 0; pups.length = 0;
+            initTerrain();
+            ['startScr', 'overScr', 'pauseScr'].forEach(id => document.getElementById(id).classList.add('hide'));
+            document.getElementById('led').classList.remove('off');
+            state = 'playing';
+            flashWave('LEVEL 1');
+            updateHUD();
+        }
+
+        function endGame() {
+            state = 'over';
+            if (score > best) best = score;
+            document.getElementById('goScore').textContent = 'SCORE: ' + score;
+            document.getElementById('goMsg').textContent = score > 800 ? 'CHAMPION!' : score > 300 ? 'WELL DONE' : 'KEEP TRYING';
+            document.getElementById('overScr').classList.remove('hide');
+            document.getElementById('hudBest').textContent = 'HI:' + best;
+        }
+
+        function togglePause() {
+            if (state === 'playing') { state = 'paused'; document.getElementById('pauseScr').classList.remove('hide'); }
+            else if (state === 'paused') { state = 'playing'; document.getElementById('pauseScr').classList.add('hide'); }
+        }
+
+        // Draw idle screen
+        function drawIdle() {
+            cx.fillStyle = LCD_BG; cx.fillRect(0, 0, CW, CH);
+            cx.fillStyle = LCD_DRK;
+            STARS.forEach(s => { s.x -= .15; if (s.x < 0) s.x = CW; cx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); });
+        }
+
+        // ── Buttons ───────────────────────────────────────────────────────────────
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('retryBtn').addEventListener('click', startGame);
+        document.getElementById('resumeBtn').addEventListener('click', togglePause);
+
+        // Init stars y-positions nicely
+        STARS.forEach(s => s.y = 8 + Math.random() * 200);
+
+        // Kick off
+        initTerrain();
+        loop();
+    </script>
+</body>
+
+</html>
